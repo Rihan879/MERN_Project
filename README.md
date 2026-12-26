@@ -22,9 +22,31 @@ MERN_Project/
 
 ## Quick Start (Local Development)
 
-1. Configure `backend/.env` based on `backend/.env.example`.
-2. Install dependencies and run both servers:
+1. Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI`.
+2. Install dependencies:
    ```bash
    npm run install:all
-   npm run dev
    ```
+3. Run backend and frontend in separate terminals:
+   ```bash
+   npm run dev:backend
+   npm run dev:frontend
+   ```
+4. (Optional) Seed sample students:
+   ```bash
+   npm run seed --prefix backend
+   ```
+
+## Run with Docker
+
+```bash
+docker compose up --build
+```
+The app will be available at `http://localhost:5000` with `/api/health` and `/api/students`.
+
+## Deploy on Render
+
+1. Push this repository to GitHub (`https://github.com/Rihan879/MERN_Project`).
+2. Create a free MongoDB cluster on **MongoDB Atlas** and copy the connection string.
+3. In **Render Dashboard**, click **New +** → **Blueprint** (or **Web Service**), connect `Rihan879/MERN_Project`, and Render will detect `render.yaml` / `Dockerfile`.
+4. Set the `MONGO_URI` environment variable to your MongoDB Atlas URI and deploy.
