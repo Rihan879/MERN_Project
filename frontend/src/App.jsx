@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
-import Navbar from './components/Navbar';
-import StatsCards from './components/StatsCards';
+import { Moon, Plus, Sun } from 'lucide-react';
+import Sidebar from './components/Sidebar';
+import DashboardView from './components/DashboardView';
 import FilterBar from './components/FilterBar';
 import StudentTable from './components/StudentTable';
 import StudentModal from './components/StudentModal';
 import ConfirmDialog from './components/ConfirmDialog';
+import BranchesView from './components/BranchesView';
+import SubjectsView from './components/SubjectsView';
+import SyllabusView from './components/SyllabusView';
+import AnalyticsView from './components/AnalyticsView';
+import SettingsView from './components/SettingsView';
 import {
   createStudent,
   deleteStudent,
@@ -12,8 +18,29 @@ import {
   fetchStudentStats,
   updateStudent,
 } from './services/studentApi';
+import {
+  createExamScore,
+  deleteExamScore,
+  fetchBranches,
+  fetchExamScores,
+  fetchHealth,
+  fetchSubjects,
+} from './services/academicApi';
+
+const TAB_TITLES = {
+  dashboard: { title: 'Dashboard', subtitle: 'Overview, attendance & Student Exam Scoreboard' },
+  students: { title: 'Students', subtitle: 'Manage student profiles, enrollment & GPA' },
+  branches: { title: 'Branches', subtitle: 'Academic departments and seat capacity' },
+  subjects: { title: 'Subjects', subtitle: 'B.Tech 2nd Year curriculum (Sem III & IV)' },
+  syllabus: { title: 'Syllabus', subtitle: 'Unit-wise syllabus, books & PDF download' },
+  analytics: { title: 'Analytics', subtitle: 'Branch distribution & exam performance' },
+  settings: { title: 'Settings', subtitle: 'Appearance & system status' },
+};
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [theme, setTheme] = useState('dark');
+
   const [students, setStudents] = useState([]);
   const [stats, setStats] = useState(null);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
@@ -24,6 +51,13 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [branches, setBranches] = useState([]);
+  const [subjects, setSubjects] = useState([]);
+  const [scores, setScores] = useState([]);
+  const [health, setHealth] = useState(null);
+  const [selectedBranch, setSelectedBranch] = useState('All');
+  const [selectedSubject, setSelectedSubject] = useState(null);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -32,7 +66,31 @@ export default function App() {
   const [deletingStudent, setDeletingStudent] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const loadData = useCallback(async () => {
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const loadAcademics = useCallback(async () => {
+    try {
+      const [branchData, subjectData, scoreData, healthData] = await Promise.all([
+        fetchBranches(),
+        fetchSubjects(),
+        fetchExamScores(),
+        fetchHealth(),
+      ]);
+      setBranches(branchData);
+      setSubjects(subjectData);
+      setScores(scoreData);
+      setHealth(healthData);
+      if (!selectedSubject && subjectData.length) {
+        setSelectedSubject(subjectData[0]);
+      }
+    } catch {
+      // Handled gracefully if academic endpoints are still initializing
+    }
+  }, [selectedSubject]);
+
+  const loadStudents = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -51,23 +109,15 @@ export default function App() {
   }, [page, search, department, status]);
 
   useEffect(() => {
-    const timer = setTimeout(loadData, 200);
+    loadAcademics();
+  }, [loadAcademics]);
+
+  useEffect(() => {
+    const timer = setTimeout(loadStudents, 200);
     return () => clearTimeout(timer);
-  }, [loadData]);
+  }, [loadStudents]);
 
-  function openCreateModal() {
-    setEditingStudent(null);
-    setFormError('');
-    setModalOpen(true);
-  }
-
-  function openEditModal(student) {
-    setEditingStudent(student);
-    setFormError('');
-    setModalOpen(true);
-  }
-
-  async function handleSave(formData) {
+  async function handleSaveStudent(formData) {
     setSaving(true);
     setFormError('');
     try {
@@ -77,7 +127,7 @@ export default function App() {
         await createStudent(formData);
       }
       setModalOpen(false);
-      await loadData();
+      await Promise.all([loadStudents(), loadAcademics()]);
     } catch (err) {
       const apiErr = err.response?.data;
       setFormError(
@@ -94,7 +144,7 @@ export default function App() {
     try {
       await deleteStudent(deletingStudent._id);
       setDeletingStudent(null);
-      await loadData();
+      await Promise.all([loadStudents(), loadAcademics()]);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to delete student.');
     } finally {
@@ -102,50 +152,152 @@ export default function App() {
     }
   }
 
+  async function handleAddScore(payload) {
+    await createExamScore(payload);
+    const updated = await fetchExamScores();
+    setScores(updated);
+  }
+
+  async function handleDeleteScore(id) {
+    await deleteExamScore(id);
+    const updated = await fetchExamScores();
+    setScores(updated);
+  }
+
+  const headerInfo = TAB_TITLES[activeTab] || TAB_TITLES.dashboard;
+
   return (
-    <div className="app-shell">
-      <Navbar onAddStudent={openCreateModal} />
+    <div className="layout">
+      <Sidebar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-      <main className="container">
-        <StatsCards stats={stats} />
+      <div className="main-area">
+        <header className="topbar">
+          <div className="topbar-title">
+            <h2>{headerInfo.title}</h2>
+            <p>{headerInfo.subtitle}</p>
+          </div>
 
-        {error && <div className="alert alert-error">{error}</div>}
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn-icon"
+              title="Toggle theme"
+              onClick={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setEditingStudent(null);
+                setFormError('');
+                setModalOpen(true);
+              }}
+            >
+              <Plus size={16} />
+              Add Student
+            </button>
+          </div>
+        </header>
 
-        <section className="panel">
-          <FilterBar
-            search={search}
-            onSearchChange={(val) => {
-              setSearch(val);
-              setPage(1);
-            }}
-            department={department}
-            onDepartmentChange={(val) => {
-              setDepartment(val);
-              setPage(1);
-            }}
-            status={status}
-            onStatusChange={(val) => {
-              setStatus(val);
-              setPage(1);
-            }}
-          />
+        <main className="container">
+          {error && <div className="alert alert-error">{error}</div>}
 
-          <StudentTable
-            students={students}
-            loading={loading}
-            pagination={pagination}
-            onPageChange={setPage}
-            onEdit={openEditModal}
-            onDelete={setDeletingStudent}
-          />
-        </section>
-      </main>
+          {activeTab === 'dashboard' && (
+            <DashboardView
+              stats={stats}
+              students={students}
+              scores={scores}
+              subjects={subjects}
+              onAddScore={handleAddScore}
+              onDeleteScore={handleDeleteScore}
+              onNavigate={setActiveTab}
+            />
+          )}
+
+          {activeTab === 'students' && (
+            <section className="panel">
+              <FilterBar
+                search={search}
+                onSearchChange={(val) => {
+                  setSearch(val);
+                  setPage(1);
+                }}
+                department={department}
+                onDepartmentChange={(val) => {
+                  setDepartment(val);
+                  setPage(1);
+                }}
+                status={status}
+                onStatusChange={(val) => {
+                  setStatus(val);
+                  setPage(1);
+                }}
+              />
+              <StudentTable
+                students={students}
+                loading={loading}
+                pagination={pagination}
+                onPageChange={setPage}
+                onEdit={(student) => {
+                  setEditingStudent(student);
+                  setFormError('');
+                  setModalOpen(true);
+                }}
+                onDelete={setDeletingStudent}
+              />
+            </section>
+          )}
+
+          {activeTab === 'branches' && (
+            <BranchesView
+              branches={branches}
+              onSelectBranch={(branchName) => {
+                setSelectedBranch(branchName);
+                setActiveTab('subjects');
+              }}
+            />
+          )}
+
+          {activeTab === 'subjects' && (
+            <SubjectsView
+              subjects={subjects}
+              initialBranch={selectedBranch}
+              onOpenSyllabus={(sub) => {
+                setSelectedSubject(sub);
+                setActiveTab('syllabus');
+              }}
+            />
+          )}
+
+          {activeTab === 'syllabus' && (
+            <SyllabusView
+              subjects={subjects}
+              selectedSubject={selectedSubject}
+              onSelectSubject={setSelectedSubject}
+            />
+          )}
+
+          {activeTab === 'analytics' && (
+            <AnalyticsView stats={stats} scores={scores} branches={branches} />
+          )}
+
+          {activeTab === 'settings' && (
+            <SettingsView
+              theme={theme}
+              onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              health={health}
+            />
+          )}
+        </main>
+      </div>
 
       <StudentModal
         isOpen={modalOpen}
         student={editingStudent}
         onClose={() => setModalOpen(false)}
-        onSave={handleSave}
+        onSave={handleSaveStudent}
         saving={saving}
         error={formError}
       />
