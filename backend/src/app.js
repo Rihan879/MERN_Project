@@ -5,6 +5,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 
 const studentRoutes = require('./routes/studentRoutes');
+const academicRoutes = require('./routes/academicRoutes');
 const { errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -27,6 +28,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/students', studentRoutes);
+app.use('/api/academics', academicRoutes);
 
 // Serve built React frontend in production / Docker
 const publicDir = path.resolve(__dirname, '../public');
