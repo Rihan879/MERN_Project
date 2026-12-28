@@ -96,6 +96,26 @@ export function downloadSyllabusPdf(subject) {
     subject.webReferences.forEach((url, idx) => {
       addParagraph(`${idx + 1}. ${url}`, 9.5);
     });
+    y += 8;
+  }
+
+  // Course Outcomes
+  if (subject.courseOutcomes?.length) {
+    addHeading('Course Outcomes (COs)');
+    subject.courseOutcomes.forEach((co) => {
+      addParagraph(`${co.coNumber} (${co.knowledgeLevel}): ${co.statement}`, 9.5);
+    });
+    y += 8;
+  }
+
+  // Evaluation Pattern
+  if (subject.evaluationPattern) {
+    const ep = subject.evaluationPattern;
+    addHeading('Evaluation Pattern');
+    addParagraph(
+      `Mid Term I: ${ep.mt1} | Mid Term II: ${ep.mt2} | End Term: ${ep.endTerm} | CIA: ${ep.cia} | Total Marks: ${ep.total}`,
+      9.5
+    );
   }
 
   doc.save(`${subject.code}_Syllabus.pdf`);

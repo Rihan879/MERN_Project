@@ -127,6 +127,61 @@ export default function SyllabusView({ subjects, selectedSubject, onSelectSubjec
           </div>
         </div>
       </div>
+
+      {(current.courseOutcomes?.length > 0 || current.evaluationPattern) && (
+        <div className="dashboard-grid">
+          {current.courseOutcomes?.length > 0 && (
+            <div className="panel">
+              <div className="panel-header">
+                <h3>Course Outcomes (COs)</h3>
+              </div>
+              <div className="panel-body" style={{ display: 'grid', gap: '0.55rem' }}>
+                {current.courseOutcomes.map((co) => (
+                  <div
+                    key={co.coNumber}
+                    className="unit-card"
+                    style={{ marginBottom: 0, display: 'flex', justifyContent: 'space-between', gap: '0.6rem' }}
+                  >
+                    <div style={{ fontSize: '0.84rem' }}>
+                      <strong>{co.coNumber}:</strong> {co.statement}
+                    </div>
+                    <span className="pill pill-Graduated" style={{ alignSelf: 'center' }}>
+                      {co.knowledgeLevel}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {current.evaluationPattern && (
+            <div className="panel">
+              <div className="panel-header">
+                <h3>Evaluation Pattern</h3>
+                <span className="pill pill-Active">Total: {current.evaluationPattern.total}</span>
+              </div>
+              <div className="panel-body" style={{ display: 'grid', gap: '0.6rem', fontSize: '0.86rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Mid Term – I (MT1)</span>
+                  <strong>{current.evaluationPattern.mt1} Marks</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Mid Term – II (MT2)</span>
+                  <strong>{current.evaluationPattern.mt2} Marks</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>End Term Examination</span>
+                  <strong>{current.evaluationPattern.endTerm} Marks</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Internal Assessment (CIA)</span>
+                  <strong>{current.evaluationPattern.cia} Marks</strong>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
