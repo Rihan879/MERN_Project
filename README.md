@@ -20,6 +20,14 @@ MERN_Project/
 └── render.yaml     # Render Blueprint configuration
 ```
 
+## Features
+
+- **Dashboard & Student Exam Scoreboard:** Overview KPIs, featured student profile, pass-rate tracker, and searchable/filterable exam results.
+- **Students Directory:** Full CRUD, search, department/status filters, sorting, pagination, Student Detail Drawer, and **CSV Export** (`/api/students/export/csv`).
+- **Branches & Subjects:** Department cards and B.Tech 2nd Year (Sem III & IV) curriculum catalog.
+- **Syllabus & PDF Export:** Subject info, credits, Course Objectives, 5-unit syllabus, Course Outcomes (COs), evaluation pattern, recommended books, and **Download PDF**.
+- **Analytics & Settings:** Branch distribution, dark/light theme toggle, and one-click **Load ABES Demo Data** (`/api/academics/seed-demo`).
+
 ## Quick Start (Local Development)
 
 1. Copy `backend/.env.example` to `backend/.env` and set `MONGO_URI`.
