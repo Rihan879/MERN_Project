@@ -7,10 +7,12 @@ const {
   getExamScores,
   createExamScore,
   deleteExamScore,
+  seedDemoData,
 } = require('../controllers/academicController');
 
 const router = express.Router();
 
+router.post('/seed-demo', seedDemoData);
 router.get('/branches', getBranches);
 router.post('/branches', createBranch);
 

@@ -2,6 +2,7 @@ const { Branch } = require('../models/Branch');
 const { Subject } = require('../models/Subject');
 const { ExamScore } = require('../models/ExamScore');
 const { Student } = require('../models/Student');
+const { BRANCHES, SUBJECTS, EXAM_SCORES } = require('../seed/seedAcademics');
 
 async function getBranches(_req, res, next) {
   try {
@@ -112,6 +113,40 @@ async function deleteExamScore(req, res, next) {
   }
 }
 
+async function seedDemoData(_req, res, next) {
+  try {
+    const results = { branches: 0, subjects: 0, scores: 0, students: 0 };
+
+    if ((await Branch.countDocuments()) === 0) {
+      await Branch.insertMany(BRANCHES);
+      results.branches = BRANCHES.length;
+    }
+    if ((await Subject.countDocuments()) === 0) {
+      await Subject.insertMany(SUBJECTS);
+      results.subjects = SUBJECTS.length;
+    }
+    if ((await ExamScore.countDocuments()) === 0) {
+      await ExamScore.insertMany(EXAM_SCORES);
+      results.scores = EXAM_SCORES.length;
+    }
+    if ((await Student.countDocuments()) === 0) {
+      const demoStudents = [
+        { studentId: 'STU-2026-001', fullName: 'Aarav Sharma', email: 'aarav.sharma@university.edu', phone: '+91 9876543210', department: 'Computer Science', semester: 6, gpa: 8.9, status: 'Active', address: 'Sector 18, Noida, UP' },
+        { studentId: 'STU-2026-002', fullName: 'Priya Verma', email: 'priya.verma@university.edu', phone: '+91 9876543211', department: 'Information Technology', semester: 4, gpa: 9.2, status: 'Active', address: 'Indirapuram, Ghaziabad, UP' },
+        { studentId: 'STU-2026-003', fullName: 'Rohan Mehta', email: 'rohan.mehta@university.edu', phone: '+91 9876543212', department: 'Electronics', semester: 8, gpa: 8.4, status: 'Graduated', address: 'Rohini, New Delhi' },
+        { studentId: 'STU-2026-004', fullName: 'Ananya Iyer', email: 'ananya.iyer@university.edu', phone: '+91 9876543213', department: 'Computer Science', semester: 2, gpa: 9.5, status: 'Active', address: 'Koramangala, Bengaluru' },
+        { studentId: 'STU-2026-005', fullName: 'Kabir Khan', email: 'kabir.khan@university.edu', phone: '+91 9876543214', department: 'Mechanical', semester: 5, gpa: 7.6, status: 'Inactive', address: 'Gomti Nagar, Lucknow' },
+      ];
+      await Student.insertMany(demoStudents);
+      results.students = demoStudents.length;
+    }
+
+    res.json({ message: 'Demo data check complete', inserted: results });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getBranches,
   createBranch,
@@ -120,4 +155,5 @@ module.exports = {
   getExamScores,
   createExamScore,
   deleteExamScore,
+  seedDemoData,
 };
