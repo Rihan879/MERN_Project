@@ -34,3 +34,8 @@ export async function fetchHealth() {
   const { data } = await api.get('/health');
   return data;
 }
+
+export async function seedDemoData() {
+  const { data } = await api.post('/academics/seed-demo');
+  return data;
+}

@@ -11,9 +11,11 @@ import SubjectsView from './components/SubjectsView';
 import SyllabusView from './components/SyllabusView';
 import AnalyticsView from './components/AnalyticsView';
 import SettingsView from './components/SettingsView';
+import StudentDetailDrawer from './components/StudentDetailDrawer';
 import {
   createStudent,
   deleteStudent,
+  downloadStudentsCsv,
   fetchStudents,
   fetchStudentStats,
   updateStudent,
@@ -25,6 +27,7 @@ import {
   fetchExamScores,
   fetchHealth,
   fetchSubjects,
+  seedDemoData,
 } from './services/academicApi';
 
 const TAB_TITLES = {
@@ -47,6 +50,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('All');
   const [status, setStatus] = useState('All');
+  const [sortBy, setSortBy] = useState('createdAt');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -65,6 +69,7 @@ export default function App() {
 
   const [deletingStudent, setDeletingStudent] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [viewingStudent, setViewingStudent] = useState(null);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -95,7 +100,7 @@ export default function App() {
     setError('');
     try {
       const [listRes, statsRes] = await Promise.all([
-        fetchStudents({ page, limit: 8, search, department, status }),
+        fetchStudents({ page, limit: 8, search, department, status, sortBy }),
         fetchStudentStats(),
       ]);
       setStudents(listRes.data);
@@ -106,7 +111,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, department, status]);
+  }, [page, search, department, status, sortBy]);
 
   useEffect(() => {
     loadAcademics();
@@ -234,12 +239,19 @@ export default function App() {
                   setStatus(val);
                   setPage(1);
                 }}
+                sortBy={sortBy}
+                onSortByChange={(val) => {
+                  setSortBy(val);
+                  setPage(1);
+                }}
+                onExportCsv={() => downloadStudentsCsv({ search, department, status })}
               />
               <StudentTable
                 students={students}
                 loading={loading}
                 pagination={pagination}
                 onPageChange={setPage}
+                onView={setViewingStudent}
                 onEdit={(student) => {
                   setEditingStudent(student);
                   setFormError('');
@@ -288,10 +300,21 @@ export default function App() {
               theme={theme}
               onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
               health={health}
+              onSeedDemo={async () => {
+                const res = await seedDemoData();
+                await Promise.all([loadStudents(), loadAcademics()]);
+                return res;
+              }}
             />
           )}
         </main>
       </div>
+
+      <StudentDetailDrawer
+        student={viewingStudent}
+        scores={scores}
+        onClose={() => setViewingStudent(null)}
+      />
 
       <StudentModal
         isOpen={modalOpen}
