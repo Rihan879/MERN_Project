@@ -1,10 +1,11 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
 
 export default function StudentTable({
   students,
   loading,
   pagination,
   onPageChange,
+  onView,
   onEdit,
   onDelete,
 }) {
@@ -53,6 +54,16 @@ export default function StudentTable({
                 </td>
                 <td>
                   <div className="actions-cell">
+                    {onView && (
+                      <button
+                        type="button"
+                        className="btn-icon"
+                        title="View student details"
+                        onClick={() => onView(student)}
+                      >
+                        <Eye size={15} />
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="btn-icon"

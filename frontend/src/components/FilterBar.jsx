@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { DEPARTMENTS, STUDENT_STATUSES } from '../services/studentApi';
 
 export default function FilterBar({
@@ -8,6 +8,9 @@ export default function FilterBar({
   onDepartmentChange,
   status,
   onStatusChange,
+  sortBy,
+  onSortByChange,
+  onExportCsv,
 }) {
   return (
     <div className="filter-bar">
@@ -50,6 +53,28 @@ export default function FilterBar({
             </option>
           ))}
         </select>
+
+        {onSortByChange && (
+          <select
+            className="select"
+            value={sortBy}
+            onChange={(e) => onSortByChange(e.target.value)}
+            aria-label="Sort students"
+          >
+            <option value="createdAt">Newest First</option>
+            <option value="fullName">Name (A-Z)</option>
+            <option value="gpa">Highest GPA</option>
+            <option value="semester">Semester</option>
+            <option value="studentId">Student ID</option>
+          </select>
+        )}
+
+        {onExportCsv && (
+          <button type="button" className="btn btn-secondary" onClick={onExportCsv}>
+            <Download size={15} />
+            Export CSV
+          </button>
+        )}
       </div>
     </div>
   );
