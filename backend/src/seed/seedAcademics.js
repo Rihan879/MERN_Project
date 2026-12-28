@@ -333,7 +333,89 @@ const SUBJECTS = [
     ],
     webReferences: ['https://aws.amazon.com/training/', 'https://learn.microsoft.com'],
   },
+  {
+    code: '25CS351',
+    name: 'Object Oriented Programming Paradigm Lab',
+    branch: 'Computer Science',
+    semester: 3,
+    credits: 1,
+    ltp: '0-0-2',
+    category: 'Academic Curriculum Core Lab',
+    objectives: [
+      'Implement classes, objects, constructors, smart pointers, and operator overloading in C++.',
+      'Apply inheritance, virtual functions, templates, and STL containers in lab exercises.',
+    ],
+    units: [
+      { unitNumber: 1, title: 'Unit 1 – Classes & Objects Lab', hours: 6, topics: 'Procedural to OOP conversion, parameter passing, inline functions, bank account class.' },
+      { unitNumber: 2, title: 'Unit 2 – Memory & Smart Pointers Lab', hours: 6, topics: 'Constructors/destructors, static/friend members, unique_ptr, shared_ptr.' },
+      { unitNumber: 3, title: 'Unit 3 – Polymorphism & Inheritance Lab', hours: 6, topics: 'Unary/binary operator overloading, single & multilevel inheritance, virtual functions.' },
+      { unitNumber: 4, title: 'Unit 4 – Templates & STL Lab', hours: 6, topics: 'Function/class templates, STL vector, map, set, sort/find, lambda expressions.' },
+    ],
+    books: [
+      { title: 'A Tour of C++', authors: 'Bjarne Stroustrup', edition: '3rd', publisher: 'Addison-Wesley', year: '2022', category: 'Reference' },
+    ],
+    webReferences: ['https://onlinecourses.nptel.ac.in/noc25_cs34'],
+  },
+  {
+    code: '25CS352',
+    name: 'Operating System Lab',
+    branch: 'Computer Science',
+    semester: 3,
+    credits: 1,
+    ltp: '0-0-2',
+    category: 'Academic Curriculum Core Lab',
+    objectives: [
+      'Gain hands-on experience with OS commands, shell scripting, and process creation.',
+      'Implement CPU scheduling, Banker’s deadlock avoidance, and page replacement algorithms.',
+    ],
+    units: [
+      { unitNumber: 1, title: 'Unit 1 – Shell Scripting & Processes', hours: 6, topics: 'Linux/DOS commands, shell scripts, process & thread creation/termination.' },
+      { unitNumber: 2, title: 'Unit 2 – CPU Scheduling Lab', hours: 8, topics: 'FCFS, SJF, SRTF, Priority, and Round Robin scheduling simulations.' },
+      { unitNumber: 3, title: 'Unit 3 – Deadlock & Memory Lab', hours: 10, topics: 'Banker’s Algorithm, First/Best/Worst Fit fragmentation, FIFO & LRU page replacement.' },
+    ],
+    books: [
+      { title: 'Operating System Concepts', authors: 'Silberschatz, Galvin, Gagne', edition: '10th', publisher: 'Wiley', year: '2018', category: 'Prescribed' },
+    ],
+    webReferences: ['https://onlinecourses.nptel.ac.in/e-learning/preview/noc26_cs156'],
+  },
+  {
+    code: '25VA351',
+    name: 'FSD Workshop-I',
+    branch: 'Computer Science',
+    semester: 3,
+    credits: 1,
+    ltp: '0-0-2',
+    category: 'Basic Engineering Course',
+    objectives: [
+      'Build event-driven Node.js servers and REST APIs with Express.js.',
+      'Model and query MongoDB collections and deploy MERN Student Management Systems.',
+    ],
+    units: [
+      { unitNumber: 1, title: 'Unit 1 – Node.js & Event Loop', hours: 6, topics: 'EventEmitter, fs module CRUD, HTTP server, setTimeout/setImmediate/nextTick.' },
+      { unitNumber: 2, title: 'Unit 2 – Express.js & GraphQL', hours: 6, topics: 'GET/POST/PUT/DELETE routes, serving HTML, basic GraphQL API.' },
+      { unitNumber: 3, title: 'Unit 3 – MongoDB & MERN SMS Project', hours: 12, topics: 'MongoDB CRUD, REST API + React frontend, Dockerize and deploy on Render.' },
+    ],
+    books: [
+      { title: 'Web Technologies – A Developer’s Perspective', authors: 'N.P. Gopalan, J. Akilandeswari', edition: '3rd', publisher: 'Pearson', year: '2025', category: 'Prescribed' },
+    ],
+    webReferences: ['https://aws.amazon.com/training/'],
+  },
 ];
+
+const ENRICHED_SUBJECTS = SUBJECTS.map((sub) => ({
+  ...sub,
+  courseOutcomes: sub.courseOutcomes || [
+    { coNumber: 'CO1', statement: `Understand fundamental principles of ${sub.name}.`, knowledgeLevel: 'K2' },
+    { coNumber: 'CO2', statement: `Apply core concepts and techniques of ${sub.name} to structured problems.`, knowledgeLevel: 'K3' },
+    { coNumber: 'CO3', statement: `Analyze efficiency, trade-offs, and design patterns in ${sub.name}.`, knowledgeLevel: 'K4' },
+    { coNumber: 'CO4', statement: `Design and implement modular solutions using ${sub.name} tools.`, knowledgeLevel: 'K5' },
+    { coNumber: 'CO5', statement: `Evaluate real-world systems and case studies related to ${sub.name}.`, knowledgeLevel: 'K5' },
+  ],
+  evaluationPattern:
+    sub.ltp === '0-0-2'
+      ? { mt1: 0, mt2: 0, endTerm: 50, cia: 50, total: 100 }
+      : { mt1: 15, mt2: 15, endTerm: 40, cia: 30, total: 100 },
+}));
 
 const EXAM_SCORES = [
   { studentId: 'STU-2026-001', studentName: 'Aarav Sharma', examName: 'Mid Term - I', subjectCode: '25CS301', subjectName: 'Object Oriented Programming Paradigm', marksPercent: 92, grade: 'A+', cgpa: 9.2, status: 'Pass' },
@@ -355,7 +437,7 @@ async function seedAcademics() {
 
     const [branches, subjects, scores] = await Promise.all([
       Branch.insertMany(BRANCHES),
-      Subject.insertMany(SUBJECTS),
+      Subject.insertMany(ENRICHED_SUBJECTS),
       ExamScore.insertMany(EXAM_SCORES),
     ]);
 
@@ -369,4 +451,12 @@ async function seedAcademics() {
   }
 }
 
-seedAcademics();
+if (require.main === module) {
+  seedAcademics();
+}
+
+module.exports = {
+  BRANCHES,
+  SUBJECTS: ENRICHED_SUBJECTS,
+  EXAM_SCORES,
+};
