@@ -65,6 +65,20 @@ const subjectSchema = new mongoose.Schema(
     units: [unitSchema],
     books: [bookSchema],
     webReferences: [{ type: String }],
+    courseOutcomes: [
+      {
+        coNumber: { type: String, required: true },
+        statement: { type: String, required: true },
+        knowledgeLevel: { type: String, default: 'K3' },
+      },
+    ],
+    evaluationPattern: {
+      mt1: { type: Number, default: 15 },
+      mt2: { type: Number, default: 15 },
+      endTerm: { type: Number, default: 40 },
+      cia: { type: Number, default: 30 },
+      total: { type: Number, default: 100 },
+    },
   },
   { timestamps: true }
 );
