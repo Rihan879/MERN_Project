@@ -28,8 +28,13 @@ describe('Academic Models Validation', () => {
       books: [
         { title: 'C++ Primer', authors: 'Lippman', category: 'Reference' },
       ],
+      courseOutcomes: [
+        { coNumber: 'CO1', statement: 'Understand OOP principles', knowledgeLevel: 'K2' },
+      ],
+      evaluationPattern: { mt1: 15, mt2: 15, endTerm: 40, cia: 30, total: 100 },
     });
     assert.equal(subject.validateSync(), undefined);
+    assert.equal(subject.evaluationPattern.total, 100);
   });
 
   it('rejects ExamScore with marksPercent over 100', () => {

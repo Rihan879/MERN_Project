@@ -2,7 +2,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 
 const { Student, DEPARTMENTS, STUDENT_STATUSES } = require('../src/models/Student');
-const { buildStudentFilter } = require('../src/controllers/studentController');
+const { buildStudentFilter, formatStudentsCsv } = require('../src/controllers/studentController');
 const { errorHandler } = require('../src/middleware/errorHandler');
 
 describe('Student Model Validation', () => {
@@ -86,5 +86,27 @@ describe('errorHandler middleware', () => {
     errorHandler({ code: 11000, keyValue: { email: 'dup@test.com' } }, {}, res, () => {});
     assert.equal(statusCode, 409);
     assert.match(body.message, /email/);
+  });
+});
+
+describe('formatStudentsCsv', () => {
+  it('formats student records with proper CSV quoting', () => {
+    const csv = formatStudentsCsv([
+      {
+        studentId: 'STU-2026-001',
+        fullName: 'Aarav "Ace" Sharma',
+        email: 'aarav@university.edu',
+        phone: '+91 9876543210',
+        department: 'Computer Science',
+        semester: 6,
+        gpa: 8.9,
+        status: 'Active',
+      },
+    ]);
+
+    const lines = csv.split('\n');
+    assert.equal(lines.length, 2);
+    assert.match(lines[0], /^Student ID,Full Name,Email/);
+    assert.match(lines[1], /"Aarav ""Ace"" Sharma"/);
   });
 });
