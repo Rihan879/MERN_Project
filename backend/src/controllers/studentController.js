@@ -171,8 +171,37 @@ async function deleteStudent(req, res, next) {
   }
 }
 
+function formatStudentsCsv(students) {
+  const headers = ['Student ID', 'Full Name', 'Email', 'Phone', 'Department', 'Semester', 'GPA', 'Status'];
+  const escape = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+  const rows = students.map((s) =>
+    [s.studentId, s.fullName, s.email, s.phone, s.department, s.semester, s.gpa, s.status]
+      .map(escape)
+      .join(',')
+  );
+  return [headers.join(','), ...rows].join('\n');
+}
+
+/**
+ * GET /api/students/export/csv
+ */
+async function exportStudentsCsv(req, res, next) {
+  try {
+    const filter = buildStudentFilter(req.query);
+    const students = await Student.find(filter).sort({ studentId: 1 }).lean();
+    const csv = formatStudentsCsv(students);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="students.csv"');
+    res.status(200).send(csv);
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   buildStudentFilter,
+  formatStudentsCsv,
+  exportStudentsCsv,
   getStudents,
   getStudentStats,
   getStudentById,

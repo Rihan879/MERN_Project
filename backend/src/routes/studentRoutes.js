@@ -2,6 +2,7 @@ const express = require('express');
 const {
   getStudents,
   getStudentStats,
+  exportStudentsCsv,
   getStudentById,
   createStudent,
   updateStudent,
@@ -11,6 +12,7 @@ const {
 const router = express.Router();
 
 router.get('/stats', getStudentStats);
+router.get('/export/csv', exportStudentsCsv);
 router.get('/', getStudents);
 router.get('/:id', getStudentById);
 router.post('/', createStudent);
