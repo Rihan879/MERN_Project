@@ -3,6 +3,7 @@ const { connectDB } = require('../config/db');
 const { Branch } = require('../models/Branch');
 const { Subject } = require('../models/Subject');
 const { ExamScore } = require('../models/ExamScore');
+const { Attendance } = require('../models/Attendance');
 
 const BRANCHES = [
   {
@@ -426,6 +427,14 @@ const EXAM_SCORES = [
   { studentId: 'STU-2026-001', studentName: 'Aarav Sharma', examName: 'CIA', subjectCode: '25VA451', subjectName: 'FSD Workshop-II', marksPercent: 90, grade: 'A+', cgpa: 9.1, status: 'Pass' },
 ];
 
+const ATTENDANCE_RECORDS = [
+  { studentId: 'STU-2026-001', studentName: 'Aarav Sharma', subjectCode: '25CS301', attendedClasses: 34, totalClasses: 36 },
+  { studentId: 'STU-2026-002', studentName: 'Priya Verma', subjectCode: '25CS302', attendedClasses: 32, totalClasses: 36 },
+  { studentId: 'STU-2026-003', studentName: 'Rohan Mehta', subjectCode: '25CS303', attendedClasses: 28, totalClasses: 36 },
+  { studentId: 'STU-2026-004', studentName: 'Ananya Iyer', subjectCode: '25CS402', attendedClasses: 35, totalClasses: 36 },
+  { studentId: 'STU-2026-005', studentName: 'Kabir Khan', subjectCode: '25CS403', attendedClasses: 24, totalClasses: 36 },
+];
+
 async function seedAcademics() {
   try {
     await connectDB();
@@ -433,16 +442,18 @@ async function seedAcademics() {
       Branch.deleteMany({}),
       Subject.deleteMany({}),
       ExamScore.deleteMany({}),
+      Attendance.deleteMany({}),
     ]);
 
-    const [branches, subjects, scores] = await Promise.all([
+    const [branches, subjects, scores, attendance] = await Promise.all([
       Branch.insertMany(BRANCHES),
       Subject.insertMany(ENRICHED_SUBJECTS),
       ExamScore.insertMany(EXAM_SCORES),
+      Attendance.insertMany(ATTENDANCE_RECORDS),
     ]);
 
     console.log(
-      `Seeded ${branches.length} branches, ${subjects.length} subjects, and ${scores.length} exam scores.`
+      `Seeded ${branches.length} branches, ${subjects.length} subjects, ${scores.length} exam scores, and ${attendance.length} attendance records.`
     );
     process.exit(0);
   } catch (error) {
@@ -459,4 +470,5 @@ module.exports = {
   BRANCHES,
   SUBJECTS: ENRICHED_SUBJECTS,
   EXAM_SCORES,
+  ATTENDANCE_RECORDS,
 };
