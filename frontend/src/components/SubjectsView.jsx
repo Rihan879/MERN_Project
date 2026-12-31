@@ -53,6 +53,19 @@ export default function SubjectsView({ subjects, initialBranch = 'All', onOpenSy
             <option value="3">Semester III</option>
             <option value="4">Semester IV</option>
           </select>
+          {(search || branch !== 'All' || semester !== 'All') && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setSearch('');
+                setBranch('All');
+                setSemester('All');
+              }}
+            >
+              Reset
+            </button>
+          )}
         </div>
       </div>
 
