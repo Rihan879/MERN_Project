@@ -167,7 +167,7 @@ export default function StudentModal({ isOpen, student, onClose, onSave, saving,
               </div>
 
               <div className="form-group">
-                <label htmlFor="gpa">GPA (0-10)</label>
+                <label htmlFor="gpa">GPA (0.00 – 10.00)</label>
                 <input
                   id="gpa"
                   name="gpa"
