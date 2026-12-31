@@ -5,6 +5,7 @@ const { Student } = require('../models/Student');
 const { Attendance } = require('../models/Attendance');
 const { Notice } = require('../models/Notice');
 const { BRANCHES, SUBJECTS, EXAM_SCORES, ATTENDANCE_RECORDS, NOTICES } = require('../seed/seedAcademics');
+const { SAMPLE_STUDENTS } = require('../seed/sampleStudents');
 
 async function getBranches(_req, res, next) {
   try {
@@ -131,16 +132,17 @@ async function seedDemoData(_req, res, next) {
       await ExamScore.insertMany(EXAM_SCORES);
       results.scores = EXAM_SCORES.length;
     }
+    if ((await Attendance.countDocuments()) === 0) {
+      await Attendance.insertMany(ATTENDANCE_RECORDS);
+      results.attendance = ATTENDANCE_RECORDS.length;
+    }
+    if ((await Notice.countDocuments()) === 0) {
+      await Notice.insertMany(NOTICES);
+      results.notices = NOTICES.length;
+    }
     if ((await Student.countDocuments()) === 0) {
-      const demoStudents = [
-        { studentId: 'STU-2026-001', fullName: 'Aarav Sharma', email: 'aarav.sharma@university.edu', phone: '+91 9876543210', department: 'Computer Science', semester: 6, gpa: 8.9, status: 'Active', address: 'Sector 18, Noida, UP' },
-        { studentId: 'STU-2026-002', fullName: 'Priya Verma', email: 'priya.verma@university.edu', phone: '+91 9876543211', department: 'Information Technology', semester: 4, gpa: 9.2, status: 'Active', address: 'Indirapuram, Ghaziabad, UP' },
-        { studentId: 'STU-2026-003', fullName: 'Rohan Mehta', email: 'rohan.mehta@university.edu', phone: '+91 9876543212', department: 'Electronics', semester: 8, gpa: 8.4, status: 'Graduated', address: 'Rohini, New Delhi' },
-        { studentId: 'STU-2026-004', fullName: 'Ananya Iyer', email: 'ananya.iyer@university.edu', phone: '+91 9876543213', department: 'Computer Science', semester: 2, gpa: 9.5, status: 'Active', address: 'Koramangala, Bengaluru' },
-        { studentId: 'STU-2026-005', fullName: 'Kabir Khan', email: 'kabir.khan@university.edu', phone: '+91 9876543214', department: 'Mechanical', semester: 5, gpa: 7.6, status: 'Inactive', address: 'Gomti Nagar, Lucknow' },
-      ];
-      await Student.insertMany(demoStudents);
-      results.students = demoStudents.length;
+      await Student.insertMany(SAMPLE_STUDENTS);
+      results.students = SAMPLE_STUDENTS.length;
     }
 
     res.json({ message: 'Demo data check complete', inserted: results });
