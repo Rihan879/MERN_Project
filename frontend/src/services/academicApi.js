@@ -39,3 +39,18 @@ export async function seedDemoData() {
   const { data } = await api.post('/academics/seed-demo');
   return data;
 }
+
+export async function fetchAttendance() {
+  const { data } = await api.get('/academics/attendance');
+  return data.data;
+}
+
+export async function fetchNotices() {
+  const { data } = await api.get('/academics/notices');
+  return data.data;
+}
+
+export async function createNotice(payload) {
+  const { data } = await api.post('/academics/notices', payload);
+  return data.data;
+}
