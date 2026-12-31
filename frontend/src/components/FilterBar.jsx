@@ -1,4 +1,4 @@
-import { Download, Search } from 'lucide-react';
+import { ArrowUpDown, Download, Search } from 'lucide-react';
 import { DEPARTMENTS, STUDENT_STATUSES } from '../services/studentApi';
 
 export default function FilterBar({
@@ -10,6 +10,8 @@ export default function FilterBar({
   onStatusChange,
   sortBy,
   onSortByChange,
+  order,
+  onToggleOrder,
   onExportCsv,
 }) {
   return (
@@ -67,6 +69,18 @@ export default function FilterBar({
             <option value="semester">Semester</option>
             <option value="studentId">Student ID</option>
           </select>
+        )}
+
+        {onToggleOrder && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onToggleOrder}
+            title="Toggle sort order"
+          >
+            <ArrowUpDown size={15} />
+            {order === 'asc' ? 'Asc' : 'Desc'}
+          </button>
         )}
 
         {onExportCsv && (

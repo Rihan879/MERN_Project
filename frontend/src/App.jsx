@@ -23,9 +23,11 @@ import {
 import {
   createExamScore,
   deleteExamScore,
+  fetchAttendance,
   fetchBranches,
   fetchExamScores,
   fetchHealth,
+  fetchNotices,
   fetchSubjects,
   seedDemoData,
 } from './services/academicApi';
@@ -51,6 +53,7 @@ export default function App() {
   const [department, setDepartment] = useState('All');
   const [status, setStatus] = useState('All');
   const [sortBy, setSortBy] = useState('createdAt');
+  const [order, setOrder] = useState('desc');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -58,6 +61,8 @@ export default function App() {
   const [branches, setBranches] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [scores, setScores] = useState([]);
+  const [attendance, setAttendance] = useState([]);
+  const [notices, setNotices] = useState([]);
   const [health, setHealth] = useState(null);
   const [selectedBranch, setSelectedBranch] = useState('All');
   const [selectedSubject, setSelectedSubject] = useState(null);
@@ -77,16 +82,20 @@ export default function App() {
 
   const loadAcademics = useCallback(async () => {
     try {
-      const [branchData, subjectData, scoreData, healthData] = await Promise.all([
+      const [branchData, subjectData, scoreData, healthData, attendanceData, noticeData] = await Promise.all([
         fetchBranches(),
         fetchSubjects(),
         fetchExamScores(),
         fetchHealth(),
+        fetchAttendance(),
+        fetchNotices(),
       ]);
       setBranches(branchData);
       setSubjects(subjectData);
       setScores(scoreData);
       setHealth(healthData);
+      setAttendance(attendanceData);
+      setNotices(noticeData);
       if (!selectedSubject && subjectData.length) {
         setSelectedSubject(subjectData[0]);
       }
@@ -100,7 +109,7 @@ export default function App() {
     setError('');
     try {
       const [listRes, statsRes] = await Promise.all([
-        fetchStudents({ page, limit: 8, search, department, status, sortBy }),
+        fetchStudents({ page, limit: 8, search, department, status, sortBy, order }),
         fetchStudentStats(),
       ]);
       setStudents(listRes.data);
@@ -111,7 +120,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, department, status, sortBy]);
+  }, [page, search, department, status, sortBy, order]);
 
   useEffect(() => {
     loadAcademics();
@@ -215,6 +224,8 @@ export default function App() {
               students={students}
               scores={scores}
               subjects={subjects}
+              attendance={attendance}
+              notices={notices}
               onAddScore={handleAddScore}
               onDeleteScore={handleDeleteScore}
               onNavigate={setActiveTab}
@@ -242,6 +253,11 @@ export default function App() {
                 sortBy={sortBy}
                 onSortByChange={(val) => {
                   setSortBy(val);
+                  setPage(1);
+                }}
+                order={order}
+                onToggleOrder={() => {
+                  setOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
                   setPage(1);
                 }}
                 onExportCsv={() => downloadStudentsCsv({ search, department, status })}
