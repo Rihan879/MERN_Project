@@ -5,6 +5,7 @@ const { Branch } = require('../src/models/Branch');
 const { Subject } = require('../src/models/Subject');
 const { ExamScore } = require('../src/models/ExamScore');
 const { Attendance } = require('../src/models/Attendance');
+const { Notice } = require('../src/models/Notice');
 
 describe('Academic Models Validation', () => {
   it('validates a Branch document', () => {
@@ -73,5 +74,15 @@ describe('Academic Models Validation', () => {
       totalClasses: 0,
     });
     assert.ok(invalid.validateSync().errors.totalClasses);
+  });
+
+  it('validates a Notice document with category enum', () => {
+    const notice = new Notice({
+      title: 'Exam Notice',
+      author: 'Exam Cell',
+      category: 'Exam',
+      message: 'Mid Term - I starts Monday.',
+    });
+    assert.equal(notice.validateSync(), undefined);
   });
 });
