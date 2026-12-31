@@ -15,7 +15,7 @@ A full-stack Student Management System built with **MongoDB**, **Express.js**, *
 
 ## Features
 
-- **Dashboard & Student Exam Scoreboard:** Overview KPIs, featured student profile, pass-rate tracker, and searchable/filterable exam results.
+- **Dashboard & Student Exam Scoreboard:** Overview KPIs, featured student profile, pass-rate & attendance tracker, Notice Board, and searchable/filterable exam results.
 - **Students Directory:** Full CRUD, search, department/status filters, sorting, pagination, Student Detail Drawer, and **CSV Export** (`/api/students/export/csv`).
 - **Branches & Subjects:** Department cards and ABES B.Tech 2nd Year (Sem III & IV) curriculum catalog.
 - **Syllabus & PDF Export:** Subject info, credits, Course Objectives, 5-unit syllabus, Course Outcomes (COs), evaluation pattern, recommended books, and **Download PDF**.
@@ -79,6 +79,7 @@ MERN_Project/
 - `GET /api/students`, `POST /api/students`, `PUT /api/students/:id`, `DELETE /api/students/:id`
 - `GET /api/students/stats`, `GET /api/students/export/csv`
 - `GET /api/academics/branches`, `GET /api/academics/subjects`, `GET /api/academics/scores`
+- `GET /api/academics/attendance`, `POST /api/academics/attendance`, `GET /api/academics/notices`, `POST /api/academics/notices`
 - `POST /api/academics/scores`, `DELETE /api/academics/scores/:id`, `POST /api/academics/seed-demo`
 
 ## Run with Docker
