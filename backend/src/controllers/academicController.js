@@ -2,6 +2,7 @@ const { Branch } = require('../models/Branch');
 const { Subject } = require('../models/Subject');
 const { ExamScore } = require('../models/ExamScore');
 const { Student } = require('../models/Student');
+const { Attendance } = require('../models/Attendance');
 const { BRANCHES, SUBJECTS, EXAM_SCORES } = require('../seed/seedAcademics');
 
 async function getBranches(_req, res, next) {
@@ -147,6 +148,24 @@ async function seedDemoData(_req, res, next) {
   }
 }
 
+async function getAttendance(_req, res, next) {
+  try {
+    const records = await Attendance.find({}).sort({ studentId: 1 }).lean();
+    res.json({ data: records });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function createAttendance(req, res, next) {
+  try {
+    const record = await Attendance.create(req.body);
+    res.status(201).json({ data: record, message: 'Attendance saved' });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getBranches,
   createBranch,
@@ -155,5 +174,7 @@ module.exports = {
   getExamScores,
   createExamScore,
   deleteExamScore,
+  getAttendance,
+  createAttendance,
   seedDemoData,
 };
