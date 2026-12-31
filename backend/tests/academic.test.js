@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { Branch } = require('../src/models/Branch');
 const { Subject } = require('../src/models/Subject');
 const { ExamScore } = require('../src/models/ExamScore');
+const { Attendance } = require('../src/models/Attendance');
 
 describe('Academic Models Validation', () => {
   it('validates a Branch document', () => {
@@ -52,5 +53,25 @@ describe('Academic Models Validation', () => {
     const err = score.validateSync();
     assert.ok(err);
     assert.ok(err.errors.marksPercent);
+  });
+
+  it('validates an Attendance document and rejects totalClasses < 1', () => {
+    const valid = new Attendance({
+      studentId: 'STU-2026-001',
+      studentName: 'Aarav Sharma',
+      subjectCode: '25CS301',
+      attendedClasses: 30,
+      totalClasses: 36,
+    });
+    assert.equal(valid.validateSync(), undefined);
+
+    const invalid = new Attendance({
+      studentId: 'STU-2026-001',
+      studentName: 'Aarav Sharma',
+      subjectCode: '25CS301',
+      attendedClasses: 0,
+      totalClasses: 0,
+    });
+    assert.ok(invalid.validateSync().errors.totalClasses);
   });
 });
