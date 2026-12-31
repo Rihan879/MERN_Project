@@ -1,4 +1,4 @@
-import { Download, BookMarked, ExternalLink } from 'lucide-react';
+import { Download, BookMarked, ExternalLink, Printer } from 'lucide-react';
 import { downloadSyllabusPdf } from '../utils/syllabusPdf';
 
 export default function SyllabusView({ subjects, selectedSubject, onSelectSubject }) {
@@ -35,14 +35,24 @@ export default function SyllabusView({ subjects, selectedSubject, onSelectSubjec
             </select>
           </div>
 
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => downloadSyllabusPdf(current)}
-          >
-            <Download size={16} />
-            Download PDF
-          </button>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => window.print()}
+            >
+              <Printer size={16} />
+              Print
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => downloadSyllabusPdf(current)}
+            >
+              <Download size={16} />
+              Download PDF
+            </button>
+          </div>
         </div>
 
         <div className="panel-body">
