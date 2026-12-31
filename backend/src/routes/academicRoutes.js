@@ -9,6 +9,8 @@ const {
   deleteExamScore,
   getAttendance,
   createAttendance,
+  getNotices,
+  createNotice,
   seedDemoData,
 } = require('../controllers/academicController');
 
@@ -17,6 +19,8 @@ const router = express.Router();
 router.post('/seed-demo', seedDemoData);
 router.get('/attendance', getAttendance);
 router.post('/attendance', createAttendance);
+router.get('/notices', getNotices);
+router.post('/notices', createNotice);
 router.get('/branches', getBranches);
 router.post('/branches', createBranch);
 

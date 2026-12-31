@@ -4,6 +4,7 @@ const { Branch } = require('../models/Branch');
 const { Subject } = require('../models/Subject');
 const { ExamScore } = require('../models/ExamScore');
 const { Attendance } = require('../models/Attendance');
+const { Notice } = require('../models/Notice');
 
 const BRANCHES = [
   {
@@ -435,6 +436,12 @@ const ATTENDANCE_RECORDS = [
   { studentId: 'STU-2026-005', studentName: 'Kabir Khan', subjectCode: '25CS403', attendedClasses: 24, totalClasses: 36 },
 ];
 
+const NOTICES = [
+  { title: 'Mid Term - I Schedule', author: 'Exam Cell', category: 'Exam', message: 'MT-1 for B.Tech CSE 2nd Year starts next Monday.' },
+  { title: 'FSD Workshop-II Deployment', author: 'Dr. Pankaj Sharma', category: 'Academic', message: 'Submit Render live URL and GitHub repo before Friday.' },
+  { title: 'Coding Contest – CO1 & CO2', author: 'CSE Dept', category: 'Event', message: 'Online contest for 25CS303 & 25CS403 this Saturday at 5 PM.' },
+];
+
 async function seedAcademics() {
   try {
     await connectDB();
@@ -443,17 +450,19 @@ async function seedAcademics() {
       Subject.deleteMany({}),
       ExamScore.deleteMany({}),
       Attendance.deleteMany({}),
+      Notice.deleteMany({}),
     ]);
 
-    const [branches, subjects, scores, attendance] = await Promise.all([
+    const [branches, subjects, scores, attendance, notices] = await Promise.all([
       Branch.insertMany(BRANCHES),
       Subject.insertMany(ENRICHED_SUBJECTS),
       ExamScore.insertMany(EXAM_SCORES),
       Attendance.insertMany(ATTENDANCE_RECORDS),
+      Notice.insertMany(NOTICES),
     ]);
 
     console.log(
-      `Seeded ${branches.length} branches, ${subjects.length} subjects, ${scores.length} exam scores, and ${attendance.length} attendance records.`
+      `Seeded ${branches.length} branches, ${subjects.length} subjects, ${scores.length} exam scores, ${attendance.length} attendance records, and ${notices.length} notices.`
     );
     process.exit(0);
   } catch (error) {
@@ -471,4 +480,5 @@ module.exports = {
   SUBJECTS: ENRICHED_SUBJECTS,
   EXAM_SCORES,
   ATTENDANCE_RECORDS,
+  NOTICES,
 };
