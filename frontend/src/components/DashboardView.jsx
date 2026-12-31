@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Search, Trash2, Trophy } from 'lucide-react';
 import StatsCards from './StatsCards';
+import NoticeBoard from './NoticeBoard';
 
 const INITIAL_SCORE = {
   studentId: 'STU-2026-001',
@@ -19,6 +20,8 @@ export default function DashboardView({
   students,
   scores,
   subjects,
+  attendance = [],
+  notices = [],
   onAddScore,
   onDeleteScore,
   onNavigate,
@@ -44,6 +47,13 @@ export default function DashboardView({
 
   const passCount = scores.filter((s) => s.status === 'Pass').length;
   const passRate = scores.length ? Math.round((passCount / scores.length) * 100) : 0;
+
+  const avgAttendance = attendance.length
+    ? Math.round(
+        attendance.reduce((sum, a) => sum + (a.attendedClasses / a.totalClasses) * 100, 0) /
+          attendance.length
+      )
+    : 0;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -122,6 +132,10 @@ export default function DashboardView({
               <div className="progress-track">
                 <div className="progress-fill" style={{ width: `${passRate}%` }} />
               </div>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
+              <span>Average Class Attendance</span>
+              <strong>{avgAttendance}%</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
               <span>Active B.Tech Subjects</span>
@@ -233,6 +247,8 @@ export default function DashboardView({
           </table>
         </div>
       </section>
+
+      <NoticeBoard notices={notices} />
 
       {showModal && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
