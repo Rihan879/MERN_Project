@@ -7,6 +7,7 @@ export default function AnalyticsView({ stats, scores, branches }) {
     : '0.0';
 
   const passCount = scores.filter((s) => s.status === 'Pass').length;
+  const passPercent = scores.length ? Math.round((passCount / scores.length) * 100) : 0;
 
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
@@ -33,7 +34,7 @@ export default function AnalyticsView({ stats, scores, branches }) {
           <div>
             <div className="stat-label">Passed Exams</div>
             <div className="stat-value">
-              {passCount}/{scores.length}
+              {passCount}/{scores.length} ({passPercent}%)
             </div>
           </div>
         </div>
