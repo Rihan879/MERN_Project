@@ -1,10 +1,32 @@
-import { GitBranch, Users, BookOpen } from 'lucide-react';
+import { useState } from 'react';
+import { GitBranch, Users, BookOpen, Search } from 'lucide-react';
 
 export default function BranchesView({ branches, onSelectBranch }) {
+  const [query, setQuery] = useState('');
+  const filtered = branches.filter((b) => {
+    const q = query.trim().toLowerCase();
+    return !q || b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q);
+  });
+
   return (
-    <div>
+    <div style={{ display: 'grid', gap: '1rem' }}>
+      <div className="panel">
+        <div className="filter-bar" style={{ borderBottom: 'none' }}>
+          <div className="search-box">
+            <Search size={16} />
+            <input
+              type="search"
+              className="input"
+              placeholder="Filter branches by name or code..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <span className="pill pill-Active">{filtered.length} Branches</span>
+        </div>
+      </div>
       <div className="card-grid">
-        {branches.map((branch) => (
+        {filtered.map((branch) => (
           <article key={branch._id} className="panel">
             <div className="panel-header">
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
